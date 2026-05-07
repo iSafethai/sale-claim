@@ -1,0 +1,628 @@
+import React, { useState } from 'react';
+import { 
+  ShieldCheck, 
+  Smartphone, 
+  Upload, 
+  CheckCircle2, 
+  Facebook, 
+  MessageCircle, 
+  Video,
+  ChevronRight,
+  CreditCard,
+  Tag,
+  AlertCircle,
+  Search,
+  Package,
+  Truck,
+  ClipboardList
+} from 'lucide-react';
+
+// --- COMPONENTS ---
+
+// 1. Home Component
+const Home = ({ setView }) => (
+  <div className="animate-fade-in">
+    {/* Hero Section */}
+    <section className="text-center pt-24 pb-16 px-6 max-w-4xl mx-auto">
+      <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-black mb-6">
+        iSafe. ปกป้องเหนือระดับ
+      </h1>
+      <p className="text-xl md:text-2xl text-gray-500 mb-12 font-medium">
+        มากกว่าฟิล์มกระจก เพราะเราดูแลถึงหน้าจอของคุณ
+      </p>
+      <div className="flex flex-col sm:flex-row justify-center gap-4">
+        <button 
+          onClick={() => setView('order')}
+          className="bg-black text-white px-8 py-4 rounded-full font-medium text-lg hover:bg-gray-800 transition-colors shadow-lg"
+        >
+          สั่งซื้อเลย
+        </button>
+        <button 
+          onClick={() => setView('claim')}
+          className="bg-gray-100 text-black px-8 py-4 rounded-full font-medium text-lg hover:bg-gray-200 transition-colors"
+        >
+          แจ้งเคลมสินค้า
+        </button>
+      </div>
+      <div className="mt-6">
+        <button 
+           onClick={() => setView('track')}
+           className="text-gray-500 hover:text-black font-medium underline flex items-center justify-center gap-1 mx-auto"
+        >
+          <Search className="w-4 h-4" /> เช็คสถานะการสั่งซื้อ / แจ้งเคลม
+        </button>
+      </div>
+    </section>
+
+    {/* Features Section */}
+    <section className="py-16 px-6 bg-gray-50">
+      <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
+        <div className="bg-white p-10 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center hover:shadow-md transition-shadow">
+          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+            <ShieldCheck className="w-8 h-8 text-black" />
+          </div>
+          <h3 className="text-2xl font-semibold mb-4 text-black">เปลี่ยนฟิล์มฟรี ไม่จำกัด</h3>
+          <p className="text-gray-500 leading-relaxed">
+            รับประกันความเสียหายของฟิล์ม สามารถเปลี่ยนฟิล์มใหม่ได้ฟรีสูงสุด 1 ครั้งต่อเดือน ตลอดการใช้งานเมื่อซื้อกับ iSafe
+          </p>
+        </div>
+
+        <div className="bg-white p-10 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center hover:shadow-md transition-shadow">
+          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+            <Smartphone className="w-8 h-8 text-black" />
+          </div>
+          <h3 className="text-2xl font-semibold mb-4 text-black">รับประกันหน้าจอแตก 1 ปี</h3>
+          <p className="text-gray-500 leading-relaxed">
+            หากเกิดเหตุไม่คาดฝันจนหน้าจอโทรศัพท์แตกร้าวภายใน 1 ปี เรายินดีเปลี่ยนหน้าจอใหม่ให้คุณฟรีทันที
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+);
+
+// 2. Order Component
+const Order = ({ setView }) => {
+  const [formData, setFormData] = useState({ name: '', phone: '', address: '', model: '', imei: '' });
+  const [discountCode, setDiscountCode] = useState('');
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successData, setSuccessData] = useState(null);
+
+  const basePrice = 699;
+  const finalPrice = basePrice - discountAmount;
+
+  const handleApplyDiscount = () => {
+    if (discountCode.toUpperCase() === 'SAFE50') {
+      setDiscountAmount(50);
+      alert('ใช้โค้ดส่วนลด 50 บาทสำเร็จ');
+    } else {
+      setDiscountAmount(0);
+      alert('โค้ดส่วนลดไม่ถูกต้อง');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    const orderData = {
+      type: 'ORDER',
+      date: new Date().toLocaleString('th-TH'),
+      ...formData,
+      finalPrice: finalPrice
+    };
+
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbygeM3ZGos35WyhjbYkLyjGQcp6e58tZ4vLfhYHhEbIDDd2T1fNp8C5KKL82XFEq0SJ/exec';
+    
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData)
+      });
+    } catch (err) {
+      console.error(err);
+    }
+
+    setTimeout(() => {
+      const orderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+      setSuccessData({ id: orderId, type: 'order' });
+      setIsSubmitting(false);
+    }, 1500);
+  };
+
+  if (successData) return <SuccessScreen data={successData} setView={setView} />;
+
+  return (
+    <div className="max-w-3xl mx-auto py-12 px-6 animate-fade-in">
+      <div className="text-center mb-10">
+        <h2 className="text-4xl font-semibold text-black mb-4">ลงทะเบียนและสั่งซื้อ</h2>
+        <p className="text-gray-500">กรอกข้อมูลเพื่อรับสิทธิ์คุ้มครองจาก iSafe</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-8 bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-gray-100">
+        
+        {/* ข้อมูลส่วนตัว */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-medium border-b pb-2">1. ข้อมูลส่วนตัว</h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">ชื่อ-นามสกุล</label>
+              <input required type="text" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white transition-all" placeholder="นาย สมชาย ใจดี" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">เบอร์โทรศัพท์</label>
+              <input required type="tel" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white transition-all" placeholder="08x-xxx-xxxx" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">ที่อยู่จัดส่ง</label>
+            <textarea required rows="3" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white transition-all" placeholder="บ้านเลขที่, ซอย, ถนน, ตำบล, อำเภอ, จังหวัด, รหัสไปรษณีย์"></textarea>
+          </div>
+        </div>
+
+        {/* ข้อมูลอุปกรณ์ */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-medium border-b pb-2">2. ข้อมูลอุปกรณ์และยืนยันสภาพ</h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">รุ่นโทรศัพท์</label>
+              <input required type="text" value={formData.model} onChange={(e) => setFormData({...formData, model: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white transition-all" placeholder="เช่น iPhone 15 Pro Max" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">เลข IMEI (กด *#06#)</label>
+              <input required type="text" value={formData.imei} onChange={(e) => setFormData({...formData, imei: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white transition-all" placeholder="ระบุเลข IMEI 15 หลัก" />
+            </div>
+          </div>
+          <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 text-center">
+            <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+            <p className="text-sm text-gray-600 font-medium mb-1">อัพโหลดรูปถ่ายโทรศัพท์</p>
+            <p className="text-xs text-gray-500 mb-4">ต้องเห็นสภาพหน้าจอสมบูรณ์ (ไม่มีรอยแตก) และเห็นเลข IMEI บนหน้าจอชัดเจน</p>
+            <input required type="file" accept="image/*" className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-black file:text-white hover:file:bg-gray-800" />
+          </div>
+        </div>
+
+        {/* การชำระเงิน */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-medium border-b pb-2">3. การชำระเงิน</h3>
+          <div className="bg-gray-50 rounded-xl p-6 flex flex-col gap-4 border border-gray-200">
+            <div className="flex justify-between items-center text-lg">
+              <span className="text-gray-600">ค่าฟิล์มกระจก iSafe</span>
+              <span className="font-semibold">{basePrice} บาท</span>
+            </div>
+            
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Tag className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                <input 
+                  type="text" 
+                  value={discountCode}
+                  onChange={(e) => setDiscountCode(e.target.value)}
+                  className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-black" 
+                  placeholder="โค้ดส่วนลด (ถ้ามี)" 
+                />
+              </div>
+              <button type="button" onClick={handleApplyDiscount} className="bg-gray-200 text-black px-6 rounded-xl font-medium hover:bg-gray-300 transition-colors">ใช้โค้ด</button>
+            </div>
+
+            {discountAmount > 0 && (
+              <div className="flex justify-between items-center text-green-600">
+                <span>ส่วนลด</span>
+                <span>-{discountAmount} บาท</span>
+              </div>
+            )}
+
+            <div className="flex justify-between items-center text-xl font-bold border-t border-gray-200 pt-4">
+              <span>ยอดชำระสุทธิ</span>
+              <span>{finalPrice} บาท</span>
+            </div>
+          </div>
+
+          <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 text-center mt-4">
+            <CreditCard className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+            <p className="text-sm text-gray-600 font-medium mb-1">โอนเงินและอัพโหลดสลิป / อัพโหลดคำสั่งซื้อ</p>
+            <p className="text-xs text-gray-500 mb-4">ธนาคารกสิกรไทย 123-4-56789-0 ชื่อบัญชี บจก. ไอเซฟ ประเทศไทย</p>
+            <input required type="file" accept="image/*" className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-black file:text-white hover:file:bg-gray-800" />
+          </div>
+        </div>
+
+        {/* PDPA & Submit */}
+        <div className="pt-6 border-t">
+          <label className="flex items-start gap-3 cursor-pointer mb-6">
+            <input required type="checkbox" className="mt-1 w-5 h-5 rounded border-gray-300 text-black focus:ring-black" />
+            <span className="text-sm text-gray-600">
+              ข้าพเจ้ายินยอมให้ iSafe เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคลของข้าพเจ้า เพื่อวัตถุประสงค์ในการให้บริการ การรับประกัน และการติดต่อประสานงาน ตาม <a href="#" className="text-black underline">นโยบายความเป็นส่วนตัว (PDPA)</a>
+            </span>
+          </label>
+          <button 
+            type="submit" 
+            disabled={isSubmitting}
+            className={`w-full bg-black text-white rounded-xl py-4 font-semibold text-lg hover:bg-gray-800 transition-all shadow-md flex justify-center items-center ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
+          >
+            {isSubmitting ? 'กำลังดำเนินการ...' : 'ยืนยันการสั่งซื้อ'}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  );
+};
+
+// 3. Claim Component
+const Claim = ({ setView }) => {
+  const [formData, setFormData] = useState({ name: '', phone: '', address: '', model: '', imei: '', claimType: 'film' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successData, setSuccessData] = useState(null);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    const claimData = {
+      type: 'CLAIM',
+      date: new Date().toLocaleString('th-TH'),
+      ...formData
+    };
+
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbygeM3ZGos35WyhjbYkLyjGQcp6e58tZ4vLfhYHhEbIDDd2T1fNp8C5KKL82XFEq0SJ/exec';
+    
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(claimData)
+      });
+    } catch (err) {
+      console.error(err);
+    }
+
+    setTimeout(() => {
+      const claimId = `CLM-${Math.floor(100000 + Math.random() * 900000)}`;
+      setSuccessData({ id: claimId, type: 'claim' });
+      setIsSubmitting(false);
+    }, 1500);
+  };
+
+  if (successData) return <SuccessScreen data={successData} setView={setView} />;
+
+  return (
+    <div className="max-w-3xl mx-auto py-12 px-6 animate-fade-in">
+      <div className="text-center mb-10">
+        <h2 className="text-4xl font-semibold text-black mb-4">แจ้งเคลมสินค้า</h2>
+        <p className="text-gray-500">เคลมฟิล์มกระจก หรือ หน้าจอแตก (ตามเงื่อนไขการรับประกัน)</p>
+      </div>
+
+      <div className="bg-red-50 text-red-700 p-4 rounded-xl mb-8 flex items-start gap-3 border border-red-100">
+        <AlertCircle className="w-6 h-6 flex-shrink-0 mt-0.5" />
+        <div className="text-sm">
+          <strong>เงื่อนไขสำคัญ:</strong> หากเป็นการเคลมหน้าจอแตก จะต้องเป็นเครื่องที่เคยลงทะเบียนสภาพสมบูรณ์ไว้กับ iSafe แล้วเท่านั้น และอยู่ภายในระยะเวลา 1 ปี
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-8 bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-gray-100">
+        
+        {/* ข้อมูลส่วนตัว */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-medium border-b pb-2">1. ข้อมูลผู้ลงทะเบียน</h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">ชื่อ-นามสกุล</label>
+              <input required type="text" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white" placeholder="ชื่อที่ใช้ลงทะเบียน" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">เบอร์โทรศัพท์</label>
+              <input required type="tel" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white" placeholder="08x-xxx-xxxx" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">ที่อยู่สำหรับจัดส่ง (กรณีรับฟิล์มใหม่)</label>
+            <textarea required rows="2" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white" placeholder="ที่อยู่ปัจจุบัน"></textarea>
+          </div>
+        </div>
+
+        {/* ข้อมูลอุปกรณ์ */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-medium border-b pb-2">2. ข้อมูลอุปกรณ์ที่เสียหาย</h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">รุ่นโทรศัพท์</label>
+              <input required type="text" value={formData.model} onChange={(e) => setFormData({...formData, model: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">เลข IMEI ที่ลงทะเบียนไว้</label>
+              <input required type="text" value={formData.imei} onChange={(e) => setFormData({...formData, imei: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white" />
+            </div>
+          </div>
+          
+          <div>
+             <label className="block text-sm text-gray-600 mb-1">ประเภทการเคลม</label>
+             <select value={formData.claimType} onChange={(e) => setFormData({...formData, claimType: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white">
+                <option value="film">เคลมฟิล์มกระจก (เปลี่ยนฟรี 1 ครั้ง/เดือน)</option>
+                <option value="screen">เคลมหน้าจอโทรศัพท์แตก (เปลี่ยนฟรีภายใน 1 ปี)</option>
+             </select>
+          </div>
+
+          <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 text-center">
+            <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+            <p className="text-sm text-gray-600 font-medium mb-1">อัพโหลดรูปถ่ายความเสียหาย</p>
+            <p className="text-xs text-gray-500 mb-4">ต้องเห็นรอยแตกร้าวชัดเจน และเห็นเลข IMEI บนหน้าจอ (หากหน้าจอเปิดติด)</p>
+            <input required type="file" accept="image/*" className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-black file:text-white hover:file:bg-gray-800" />
+          </div>
+        </div>
+
+        {/* PDPA & Submit */}
+        <div className="pt-6 border-t">
+          <label className="flex items-start gap-3 cursor-pointer mb-6">
+            <input required type="checkbox" className="mt-1 w-5 h-5 rounded border-gray-300 text-black focus:ring-black" />
+            <span className="text-sm text-gray-600">
+              ข้าพเจ้ายินยอมให้ iSafe เก็บรวบรวม ใช้ และเปิดเผยข้อมูลตาม <a href="#" className="text-black underline">นโยบายความเป็นส่วนตัว (PDPA)</a> และยืนยันว่าข้อมูลที่แจ้งเคลมเป็นความจริงทุกประการ
+            </span>
+          </label>
+          <button 
+            type="submit" 
+            disabled={isSubmitting}
+            className={`w-full bg-black text-white rounded-xl py-4 font-semibold text-lg hover:bg-gray-800 transition-all shadow-md flex justify-center items-center ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
+          >
+            {isSubmitting ? 'กำลังดำเนินการ...' : 'ยืนยันการแจ้งเคลม'}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  );
+};
+
+// 4. Tracking Component (NEW)
+const TrackStatus = () => {
+  const [trackId, setTrackId] = useState('');
+  const [statusResult, setStatusResult] = useState(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!trackId.trim()) return;
+
+    setIsSearching(true);
+    setError('');
+    setStatusResult(null);
+
+    // จำลองการค้นหาจากฐานข้อมูล
+    setTimeout(() => {
+      const id = trackId.toUpperCase();
+      setIsSearching(false);
+
+      // เงื่อนไขจำลอง: ถ้าขึ้นต้นด้วย ORD (Order)
+      if (id.startsWith('ORD-')) {
+        setStatusResult({
+          type: 'order',
+          id: id,
+          status: 'กำลังเตรียมจัดส่ง',
+          date: new Date().toLocaleDateString('th-TH'),
+          details: 'เจ้าหน้าที่กำลังแพ็คสินค้า คาดว่าจะจัดส่งภายใน 1-2 วันทำการ'
+        });
+      } 
+      // เงื่อนไขจำลอง: ถ้าขึ้นต้นด้วย CLM (Claim)
+      else if (id.startsWith('CLM-')) {
+        setStatusResult({
+          type: 'claim',
+          id: id,
+          status: 'อยู่ระหว่างตรวจสอบ',
+          date: new Date().toLocaleDateString('th-TH'),
+          details: 'ฝ่ายเคลมกำลังตรวจสอบความเสียหายตามเงื่อนไข จะแจ้งผลกลับทาง SMS เร็วๆ นี้'
+        });
+      } 
+      // หาไม่พบ
+      else {
+        setError('ไม่พบหมายเลขนี้ในระบบ กรุณาตรวจสอบความถูกต้อง (ขึ้นต้นด้วย ORD- หรือ CLM-)');
+      }
+    }, 1000);
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto py-16 px-6 animate-fade-in min-h-[60vh]">
+      <div className="text-center mb-10">
+        <h2 className="text-4xl font-semibold text-black mb-4">เช็คสถานะ</h2>
+        <p className="text-gray-500">ตรวจสอบสถานะการจัดส่ง และการแจ้งเคลมสินค้า</p>
+      </div>
+
+      {/* Search Box */}
+      <form onSubmit={handleSearch} className="relative mb-8">
+        <input 
+          type="text" 
+          value={trackId}
+          onChange={(e) => setTrackId(e.target.value)}
+          placeholder="กรอกเลขที่สั่งซื้อ (ORD-xxx) หรือ แจ้งเคลม (CLM-xxx)"
+          className="w-full bg-white border-2 border-gray-200 rounded-full pl-6 pr-16 py-4 text-lg focus:outline-none focus:border-black focus:ring-0 transition-colors shadow-sm"
+        />
+        <button 
+          type="submit"
+          disabled={isSearching}
+          className="absolute right-2 top-2 bottom-2 bg-black text-white px-4 rounded-full hover:bg-gray-800 transition-colors flex items-center justify-center disabled:bg-gray-400"
+        >
+          {isSearching ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <Search className="w-5 h-5" />}
+        </button>
+      </form>
+
+      {/* Error Message */}
+      {error && (
+        <div className="bg-red-50 text-red-600 p-4 rounded-xl text-center border border-red-100 animate-fade-in">
+          {error}
+        </div>
+      )}
+
+      {/* Result Card */}
+      {statusResult && (
+        <div className="bg-white border border-gray-200 rounded-3xl p-8 shadow-sm animate-fade-in">
+          <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-100">
+            <div className={`w-14 h-14 rounded-full flex items-center justify-center ${statusResult.type === 'order' ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}`}>
+              {statusResult.type === 'order' ? <Package className="w-7 h-7" /> : <ClipboardList className="w-7 h-7" />}
+            </div>
+            <div>
+              <p className="text-sm text-gray-500 uppercase tracking-wider font-semibold">
+                {statusResult.type === 'order' ? 'หมายเลขคำสั่งซื้อ' : 'หมายเลขการเคลม'}
+              </p>
+              <p className="text-2xl font-bold font-mono text-black">{statusResult.id}</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm text-gray-500 mb-1">สถานะปัจจุบัน</p>
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full text-black font-medium">
+                {statusResult.type === 'order' ? <Truck className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
+                {statusResult.status}
+              </div>
+            </div>
+            
+            <div>
+               <p className="text-sm text-gray-500 mb-1">วันที่อัพเดตล่าสุด: {statusResult.date}</p>
+               <p className="text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100">{statusResult.details}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+// 5. Success Screen Component
+const SuccessScreen = ({ data, setView }) => {
+  return (
+    <div className="max-w-2xl mx-auto py-24 px-6 text-center animate-fade-in">
+      <CheckCircle2 className="w-24 h-24 text-green-500 mx-auto mb-6" />
+      <h2 className="text-4xl font-semibold text-black mb-4">
+        {data.type === 'order' ? 'สั่งซื้อสำเร็จ!' : 'รับเรื่องเคลมสำเร็จ!'}
+      </h2>
+      <p className="text-lg text-gray-500 mb-8">
+        {data.type === 'order' 
+          ? 'ระบบได้รับข้อมูลการสั่งซื้อและการชำระเงินของคุณแล้ว เราจะจัดส่งฟิล์มให้เร็วที่สุด' 
+          : 'เจ้าหน้าที่ได้รับข้อมูลการเคลมของคุณแล้ว จะทำการตรวจสอบและติดต่อกลับภายใน 24 ชั่วโมง'}
+      </p>
+      
+      <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 mb-10 inline-block w-full max-w-sm">
+        <p className="text-sm text-gray-500 mb-1">
+          {data.type === 'order' ? 'หมายเลขคำสั่งซื้อของคุณ' : 'หมายเลขการเคลมของคุณ'}
+        </p>
+        <p className="text-2xl font-mono font-bold text-black">{data.id}</p>
+      </div>
+
+      <div>
+        <button 
+          onClick={() => setView('track')}
+          className="bg-black text-white px-8 py-3 rounded-full font-medium hover:bg-gray-800 transition-colors mx-2"
+        >
+          เช็คสถานะ
+        </button>
+        <button 
+          onClick={() => setView('home')}
+          className="bg-gray-100 text-black px-8 py-3 rounded-full font-medium hover:bg-gray-200 transition-colors mx-2"
+        >
+          กลับหน้าแรก
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// --- MAIN APP ---
+export default function App() {
+  const [currentView, setCurrentView] = useState('home');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const navigateTo = (view) => {
+    setCurrentView(view);
+    setIsMobileMenuOpen(false);
+    window.scrollTo(0, 0);
+  };
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-gray-900 flex flex-col">
+      {/* Navigation */}
+      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div 
+            className="text-2xl font-bold tracking-tighter cursor-pointer"
+            onClick={() => navigateTo('home')}
+          >
+            iSafe<span className="text-blue-600">.</span>
+          </div>
+          
+          {/* Desktop Menu */}
+          <div className="hidden md:flex gap-8 text-sm font-medium text-gray-600">
+            <button onClick={() => navigateTo('home')} className={`hover:text-black transition-colors ${currentView === 'home' && 'text-black'}`}>หน้าแรก</button>
+            <button onClick={() => navigateTo('order')} className={`hover:text-black transition-colors ${currentView === 'order' && 'text-black'}`}>สั่งซื้อ & ลงทะเบียน</button>
+            <button onClick={() => navigateTo('claim')} className={`hover:text-black transition-colors ${currentView === 'claim' && 'text-black'}`}>แจ้งเคลม</button>
+            <button onClick={() => navigateTo('track')} className={`hover:text-black transition-colors ${currentView === 'track' && 'text-black'}`}>เช็คสถานะ</button>
+          </div>
+
+          {/* Mobile menu button */}
+          <button 
+            className="md:hidden text-black"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+             <span className="text-2xl font-bold">☰</span>
+          </button>
+        </div>
+
+        {/* Mobile Menu Dropdown */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden bg-white border-b border-gray-100 px-6 py-4 flex flex-col gap-4 shadow-lg absolute w-full">
+            <button onClick={() => navigateTo('home')} className="text-left font-medium text-lg border-b pb-2">หน้าแรก</button>
+            <button onClick={() => navigateTo('order')} className="text-left font-medium text-lg border-b pb-2">สั่งซื้อ & ลงทะเบียน</button>
+            <button onClick={() => navigateTo('claim')} className="text-left font-medium text-lg border-b pb-2">แจ้งเคลม</button>
+            <button onClick={() => navigateTo('track')} className="text-left font-medium text-lg">เช็คสถานะ</button>
+          </div>
+        )}
+      </nav>
+
+      {/* Main Content Area */}
+      <main className="flex-grow">
+        {currentView === 'home' && <Home setView={navigateTo} />}
+        {currentView === 'order' && <Order setView={navigateTo} />}
+        {currentView === 'claim' && <Claim setView={navigateTo} />}
+        {currentView === 'track' && <TrackStatus />}
+      </main>
+
+      {/* Footer & Social Media (Part 3) */}
+      <footer className="bg-gray-50 border-t border-gray-200 mt-auto">
+        <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="text-center md:text-left">
+            <div className="text-2xl font-bold tracking-tighter mb-2">iSafe.</div>
+            <p className="text-gray-500 text-sm">ลิขสิทธิ์ © 2026 iSafe Thailand สงวนสิทธิ์ทุกประการ</p>
+          </div>
+          
+          <div className="flex flex-col items-center md:items-end gap-3">
+            <p className="text-sm font-semibold text-gray-700">ติดตามและติดต่อเรา</p>
+            <div className="flex gap-4">
+              <a href="#" className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-600 transition-all shadow-sm">
+                <Facebook className="w-5 h-5" />
+              </a>
+              <a href="#" className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-600 hover:text-black hover:border-black transition-all shadow-sm">
+                <Video className="w-5 h-5" /> 
+              </a>
+              <a href="#" className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-600 hover:text-green-500 hover:border-green-500 transition-all shadow-sm">
+                <MessageCircle className="w-5 h-5" /> 
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Add subtle fade-in animation */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+          animation: fadeIn 0.4s ease-out forwards;
+        }
+      `}} />
+    </div>
+  );
+}
